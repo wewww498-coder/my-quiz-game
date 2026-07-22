@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي الذاكرة الخارق</title>
+    <style>
+        body { background: #0a0a0f; color: white; font-family: sans-serif; text-align: center; padding: 20px; }
+        #timer { font-size: 2rem; color: #ff00b3; font-weight: bold; margin: 20px; }
+        .grid { display: grid; gap: 8px; margin: 20px auto; max-width: 800px; }
+        .card { height: 70px; background: #b300ff; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .flipped { background: #444; }
+        .matched { background: #00ffcc; color: black; cursor: default; }
+        .info { font-size: 1.4rem; color: #ff00b3; font-weight: bold; margin-bottom: 10px; }
+        .restart-btn { background: #ff00b3; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1.2rem; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>تحدي الذاكرة الخارق 🧠</h1>
+    <div id="timer">01:00</div>
+    <div class="info" id="statusPanel">المستوى: 1</div>
+    <div class="grid" id="gameGrid"></div>
+
+    <script>
+        const grid = document.getElementById('gameGrid');
+        const statusPanel = document.getElementById('statusPanel');
+        const timerDisplay = document.getElementById('timer');
+        
+        const levels = [10, 20, 30, 40, 50];
+        let currentLevel = 0;
+        let flippedCards = [];
+        let matchedCount = 0;
+        let timeLeft = 60;
+        let countdown;
+
+        const allIcons = ['🍎', '🦁', '🚗', '🚀', '🎈', '🍕', '🐱', '🐼', '🏀', '⚽', '🍦', '🍩', '🍪', '🍰', '🍭', '🦋', '🐝', '🌻', '🌈', '☀️', '🌍', '🚀', '🛰️', '🎨', '🎸'];
+
+        function startTimer() {
+            clearInterval(countdown);
+            timeLeft = 60;
+            timerDisplay.textContent = "01:00";
+            countdown = setInterval(() => {
+                timeLeft--;
+                let seconds = timeLeft % 60;
+                timerDisplay.textContent = "00:" + (seconds < 10 ? "0" + seconds : seconds);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    // عرض رسالة خسارة داخل تصميم اللعبة بدلاً من alert
+                    grid.innerHTML = `
+                        <div>
+                            <h2 style="color: #ff5757;">انتهى الوقت! ⏳</h2>
+                            <button class="restart-btn" onclick="location.reload()">إعادة المحاولة 🔄</button>
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        function startGame(levelIndex) {
+            currentLevel = levelIndex;
+            let totalCards = levels[levelIndex];
+            statusPanel.innerText = `المستوى: ${levelIndex + 1} (${totalCards} بطاقة)`;
+            
+            grid.style.gridTemplateColumns = `repeat(${Math.ceil(Math.sqrt(totalCards))}, 1fr)`;
+            grid.innerHTML = '';
+            matchedCount = 0;
+            
+            startTimer();
+            
+            let gameIcons = allIcons.slice(0, totalCards / 2);
+            let deck = [...gameIcons, ...gameIcons].sort(() => Math.random() - 0.5);
+
+            deck.forEach(icon => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.dataset.icon = icon;
+                card.onclick = flipCard;
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (this.classList.contains('flipped') || flippedCards.length >= 2) return;
+            this.classList.add('flipped');
+            this.innerText = this.dataset.icon;
+            flippedCards.push(this);
+
+            if (flippedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = flippedCards;
+            if (c1.dataset.icon === c2.dataset.icon) {
+                c1.classList.add('matched');
+                c2.classList.add('matched');
+                matchedCount += 2;
+                flippedCards = [];
+                if (matchedCount === levels[currentLevel]) {
+                    setTimeout(() => {
+                        if (currentLevel < levels.length - 1) {
+                            startGame(currentLevel + 1);
+                        } else {
+                            clearInterval(countdown);
+                            alert("مبارك! لقد أنهيتِ المستويات الخمسة كبطلة!");
+                            startGame(0);
+                        }
+                    }, 500);
+                }
+            } else {
+                setTimeout(() => {
+                    c1.classList.remove('flipped');
+                    c1.innerText = '';
+                    c2.classList.remove('flipped');
+                    c2.innerText = '';
+                    flippedCards = [];
+                }, 600);
+            }
+        }
+
+        startGame(0);
+    </script>
+</body>
+</html>

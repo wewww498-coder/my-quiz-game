@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>TR3K | مسابقة الـ 50 سؤال</title>
+    <style>
+        /* تنسيق النجوم المتحركة */
+        .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .star { position: absolute; background-color: white; border-radius: 50%; animation: twinkle 3s infinite ease-in-out; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+        body { background: #050505; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .box { background: rgba(20, 20, 25, 0.8); backdrop-filter: blur(20px); padding: 40px; border-radius: 30px; max-width: 600px; width: 90%; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        h2 { color: #dddbde; margin-bottom: 20px; font-size: 1.3rem; }
+        #timer { font-size: 1.2rem; color: #ff00b3; margin-bottom: 10px; font-weight: bold; }
+        #score { font-size: 1.1rem; color: #00ffcc; margin-bottom: 10px; }
+        .btn-grid { display: grid; gap: 10px; }
+        .option-btn { padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 12px; color: white; cursor: pointer; transition: 0.3s; }
+        .option-btn:hover { background: #7b6784; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+        #feedback { height: 60px; margin-top: 15px; font-weight: bold; font-size: 1.1rem; }
+        .home-btn { margin-top: 20px; padding: 10px 20px; background: #444; border: none; color: white; border-radius: 10px; cursor: pointer; display: block; width: 100%; }
+        .home-btn:hover { background: #666; }
+    </style>
+</head>
+<body>
+
+<div class="stars" id="star-container"></div>
+
+<div class="box">
+    <div id="timer">الوقت: 30</div>
+    <div id="score">النقاط: 0</div>
+    <h2 id="q-text">جارٍ التحميل...</h2>
+    <div id="options" class="btn-grid"></div>
+    <div id="feedback"></div>
+    <!-- زر العودة للرئيسية -->
+    <button class="home-btn" onclick="window.location.href='index.html'"> العودة</button>
+</div>
+
+<script>
+    // كود النجوم المتحركة
+    const container = document.getElementById('star-container');
+    for (let i = 0; i < 60; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.width = (Math.random() * 3 + 1) + 'px';
+        star.style.height = star.style.width;
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.top = Math.random() * 100 + 'vh';
+        star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        container.appendChild(star);
+    }
+
+    const questions = [
+        { q: "ما هو العام الذي تأسست فيه الدولة السعودية الأولى؟", options: ["1744", "1750", "1800", "1932"], a: "1744" },
+        { q: "من هو مؤسس الدولة السعودية الأولى؟", options: ["محمد بن سعود", "عبد العزيز", "تركي بن عبد الله", "سلمان"], a: "محمد بن سعود" },
+        { q: "ما هي عاصمة الدولة السعودية الأولى؟", options: ["الرياض", "الدرعية", "مكة", "جدة"], a: "الدرعية" },
+        { q: "متى تأسست الدولة السعودية الثانية؟", options: ["1824", "1800", "1744", "1902"], a: "1824" },
+        { q: "من هو مؤسس الدولة السعودية الثانية؟", options: ["تركي بن عبد الله", "فيصل بن تركي", "عبد العزيز", "سعود"], a: "تركي بن عبد الله" },
+        { q: "في أي عام استعاد الملك عبد العزيز الرياض؟", options: ["1902", "1920", "1932", "1905"], a: "1902" },
+        { q: "في أي عام تم توحيد المملكة رسمياً؟", options: ["1920", "1932", "1940", "1950"], a: "1932" },
+        { q: "ما هو شعار المملكة الرسمي؟", options: ["السيفان والنخلة", "الصقر", "الخنجر", "الدرع"], a: "السيفان والنخلة" },
+        { q: "من هو الملك الذي لقب بالمؤسس؟", options: ["عبد العزيز", "سعود", "فيصل", "خالد"], a: "عبد العزيز" },
+        { q: "ما هو لقب الملك عبد الله بن عبد العزيز؟", options: ["ملك القلوب", "الحكيم", "الفارس", "الأمين"], a: "ملك القلوب" },
+        { q: "كم استغرقت معارك التوحيد؟", options: ["20 سنة", "30 سنة", "40 سنة", "50 سنة"], a: "30 سنة" },
+        { q: "ما هي عاصمة المملكة؟", options: ["الرياض", "جدة", "مكة", "المدينة"], a: "الرياض" },
+        { q: "من هو ولي العهد الحالي؟", options: ["محمد بن سلمان", "خالد بن سلمان", "سلطان بن سلمان", "عبد العزيز بن سلمان"], a: "محمد بن سلمان" },
+        { q: "ما هو العام الذي تولى فيه الملك سلمان الحكم؟", options: ["2010", "2015", "2012", "2018"], a: "2015" },
+        { q: "ما اسم قلعة الرياض التاريخية؟", options: ["المصمك", "الدرعية", "الخريص", "ينبع"], a: "المصمك" },
+        { q: "كم عدد مناطق المملكة الإدارية؟", options: ["10", "12", "13", "15"], a: "13" },
+        { q: "ماذا كانت تسمى الرياض قديماً؟", options: ["حجر اليمامة", "الدرعية", "الخرج", "وادي حنيفة"], a: "حجر اليمامة" },
+        { q: "في عهد من تم اكتشاف النفط؟", options: ["عبد العزيز", "سعود", "فيصل", "خالد"], a: "عبد العزيز" },
+        { q: "ما هو اليوم الوطني للمملكة؟", options: ["23 سبتمبر", "1 سبتمبر", "23 أكتوبر", "15 سبتمبر"], a: "23 سبتمبر" },
+        { q: "ما اسم الميناء الرئيسي على البحر الأحمر؟", options: ["ميناء جدة الإسلامي", "ميناء ينبع", "ميناء ضباء", "ميناء الملك فهد"], a: "ميناء جدة الإسلامي" },
+        { q: "من هو أول وزير للخارجية في المملكة؟", options: ["فيصل بن عبد العزيز", "سعود الفيصل", "خالد بن سلطان", "بندر بن سلطان"], a: "فيصل بن عبد العزيز" },
+        { q: "ما هي أول جريدة في المملكة؟", options: ["أم القرى", "الرياض", "الجزيرة", "عكاظ"], a: "أم القرى" },
+        { q: "في أي مدينة يقع برج المملكة؟", options: ["الرياض", "جدة", "الدمام", "الخبر"], a: "الرياض" },
+        { q: "ماذا يمثل اللون الأخضر في علم المملكة؟", options: ["النماء", "الدم", "البحر", "الصحراء"], a: "النماء" },
+        { q: "ما هو أكبر حقل نفط في العالم؟", options: ["الغوار", "السفانية", "بقيق", "الخريص"], a: "الغوار" },
+        { q: "في أي مدينة يقع المسجد النبوي؟", options: ["المدينة المنورة", "مكة", "الرياض", "تبوك"], a: "المدينة المنورة" },
+        { q: "كم عدد دول مجلس التعاون الخليجي؟", options: ["6", "5", "7", "4"], a: "6" },
+        { q: "من هو الملك الذي أطلق رؤية 2030؟", options: ["سلمان بن عبد العزيز", "عبد الله بن عبد العزيز", "فهد بن عبد العزيز", "خالد بن عبد العزيز"], a: "سلمان بن عبد العزيز" },
+        { q: "ما هي أول مدرسة نظامية في المملكة؟", options: ["مدرسة الفلاح", "مدرسة النجاح", "المدرسة السعودية", "مدرسة دار التوحيد"], a: "مدرسة الفلاح" },
+        { q: "في أي عام تأسست مدينة نيوم؟", options: ["2017", "2015", "2020", "2010"], a: "2017" },
+        { q: "ما اسم المشروع السياحي العملاق على البحر الأحمر؟", options: ["نيوم", "البحر الأحمر", "القدية", "العلا"], a: "البحر الأحمر" },
+        { q: "ما هو أطول جسر في المملكة؟", options: ["جسر الملك فهد", "جسر الجمرات", "جسر الخليج", "جسر الملك سلمان"], a: "جسر الملك فهد" },
+        { q: "ما هو أسرع حيوان بري؟", options: ["الفهد", "الأسد", "الغزال", "الحصان"], a: "الفهد" },
+        { q: "ما هو الكوكب الأحمر؟", options: ["المريخ", "المشتري", "زحل", "الزهرة"], a: "المريخ" },
+        { q: "ما هي أكبر قارة في العالم؟", options: ["آسيا", "أفريقيا", "أوروبا", "أمريكا"], a: "آسيا" },
+        { q: "ما هو أضخم كائن حي على الأرض؟", options: ["الحوت الأزرق", "الفيل", "الزرافة", "الديناصور"], a: "الحوت الأزرق" },
+        { q: "ما هو رمز الماء الكيميائي؟", options: ["H2O", "CO2", "O2", "NaCl"], a: "H2O" },
+        { q: "من الذي اكتشف الجاذبية؟", options: ["إسحاق نيوتن", "أديسون", "أينشتاين", "غاليليو"], a: "إسحاق نيوتن" },
+        { q: "ما هي عاصمة فرنسا؟", options: ["باريس", "لندن", "روما", "مدريد"], a: "باريس" },
+        { q: "ما هي عاصمة اليابان؟", options: ["طوكيو", "بكين", "سول", "بانكوك"], a: "طوكيو" },
+        { q: "ما هو المعدن السائل؟", options: ["الزئبق", "الذهب", "الفضة", "النحاس"], a: "الزئبق" },
+        { q: "من هو مخترع المصباح الكهربائي؟", options: ["توماس أديسون", "تسلا", "نيوتن", "بل"], a: "توماس أديسون" },
+        { q: "ما هو أطول نهر في العالم؟", options: ["النيل", "الأمازون", "الميسيسيبي", "اليانغتسي"], a: "النيل" },
+        { q: "ما هو الغاز الذي نتنفسه؟", options: ["الأكسجين", "ثاني أكسيد الكربون", "النيتروجين", "الهيليوم"], a: "الأكسجين" },
+        { q: "ما هي عاصمة مصر؟", options: ["القاهرة", "الإسكندرية", "الجيزة", "الأقصر"], a: "القاهرة" },
+        { q: "كم عدد الكواكب في مجموعتنا الشمسية؟", options: ["8", "7", "9", "6"], a: "8" },
+        { q: "ما هو أطول جبل في العالم؟", options: ["إيفرست", "كليمنجارو", "فوجي", "الألب"], a: "إيفرست" },
+        { q: "ما هي عاصمة الإمارات؟", options: ["أبو ظبي", "دبي", "الشارقة", "عجمان"], a: "أبو ظبي" },
+        { q: "ما هي أكبر دولة في العالم مساحة؟", options: ["روسيا", "الصين", "أمريكا", "كندا"], a: "روسيا" },
+        { q: "من هو مؤلف مقدمة ابن خلدون؟", options: ["ابن خلدون", "ابن رشد", "الفارابي", "الخوارزمي"], a: "ابن خلدون" }
+    ];
+
+    let currentQ = 0, score = 0, timeLeft = 30, timer;
+
+    function startTimer() {
+        clearInterval(timer);
+        timeLeft = 30;
+        document.getElementById('timer').innerText = "الوقت: " + timeLeft;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = "الوقت: " + timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableButtons();
+                showFeedback("انتهى الوقت! الإجابة: " + questions[currentQ].a, false);
+            }
+        }, 1000);
+    }
+
+    function disableButtons() {
+        document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+    }
+
+    function showFeedback(msg, isCorrect) {
+        clearInterval(timer);
+        disableButtons();
+        if(isCorrect) score += 10;
+        document.getElementById('score').innerText = "النقاط: " + score;
+        const fb = document.getElementById('feedback');
+        fb.innerText = msg;
+        fb.style.color = isCorrect ? "#00ffcc" : "#ff4444";
+        
+        setTimeout(() => {
+            fb.innerText = "";
+            currentQ++;
+            if (currentQ < questions.length) { loadQuestion(); }
+            else {
+                document.querySelector('.box').innerHTML =
+                `<h2>🎉 انتهت المسابقة! نتيجتك: ${score}</h2>
+                <button class="home-btn" onclick="location.reload()">إعادة المسابقة</button>
+                <button class="home-btn" onclick="window.location.href='index.html'">العودة للرئيسية</button>`;
+            }
+        }, 2000);
+    }
+
+    function loadQuestion() {
+        const qData = questions[currentQ];
+        document.getElementById('q-text').innerText = qData.q;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = "";
+        qData.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => {
+                showFeedback(opt === qData.a ? "✅ صحيح!" : "❌ خطأ! الصحيح: " + qData.a, opt === qData.a);
+            };
+            optionsDiv.appendChild(btn);
+        });
+        startTimer();
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>

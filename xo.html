@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي X-O ضد الكمبيوتر 🤖</title>
+    <style>
+        body { background: #0a0a0f; font-family: sans-serif; color: white; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .game-box { background: #14141e; padding: 30px; border-radius: 25px; text-align: center; width: 350px; border: 1px solid #444; }
+        
+        #start-screen { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: flex; justify-content: center; align-items: center; z-index: 100; }
+        .start-btn { padding: 20px 40px; font-size: 1.5rem; background: #ff00ff; border: none; border-radius: 50px; color: white; cursor: pointer; }
+
+        .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+        .cell { background: #1e1e2e; height: 80px; font-size: 3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px; transition: 0.2s; }
+        .x-color { color: #00f2ff; } .o-color { color: #ff00ff; }
+        .restart-btn { background: #333; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+    <audio id="winSound" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+
+    <div id="start-screen">
+        <button class="start-btn" onclick="hideStart()">ابدأ التحدي ضد الكمبيوتر 🤖</button>
+    </div>
+
+    <div class="game-box">
+        <h1>تحدي X-O ⚔️</h1>
+        <div id="statusPanel">دور اللاعب (X)</div>
+        <div class="board" id="boardGrid">
+            <div class="cell" data-index="0"></div><div class="cell" data-index="1"></div><div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div><div class="cell" data-index="4"></div><div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div><div class="cell" data-index="7"></div><div class="cell" data-index="8"></div>
+        </div>
+        <button class="restart-btn" onclick="location.reload()">إعادة 🔄</button>
+    </div>
+
+    <script>
+        function hideStart() { document.getElementById('start-screen').style.display = 'none'; }
+
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let isGameActive = true;
+        let currentPlayer = "X";
+
+        document.querySelectorAll('.cell').forEach(cell => cell.addEventListener('click', (e) => {
+            const i = e.target.getAttribute('data-index');
+            // اللاعب لا يمكنه اللعب إلا إذا كان هو "X" والخانة فارغة
+            if (board[i] === "" && isGameActive && currentPlayer === "X") {
+                makeMove(i, "X");
+                // إذا لم تنتهِ اللعبة، نطلب من الكمبيوتر اللعب بعد نصف ثانية
+                if (isGameActive) {
+                    setTimeout(aiMove, 500);
+                }
+            }
+        }));
+
+        function makeMove(i, player) {
+            board[i] = player;
+            document.querySelector(`[data-index="${i}"]`).innerHTML = `<span class="${player === 'X' ? 'x-color' : 'o-color'}">${player}</span>`;
+            document.getElementById('clickSound').play();
+            
+            if (checkWin()) {
+                document.getElementById('winSound').play();
+                document.getElementById('statusPanel').innerText = (player === "X" ? "أنت فزت!" : "فاز الكمبيوتر!") + " 🎉";
+                isGameActive = false;
+            } else if (!board.includes("")) {
+                document.getElementById('statusPanel').innerText = "تعادل! 🤝";
+                isGameActive = false;
+            } else {
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+                document.getElementById('statusPanel').innerText = currentPlayer === "X" ? "دورك (X)" : "دور الكمبيوتر (O)...";
+            }
+        }
+
+        function aiMove() {
+            let emptySpots = board.map((v, i) => v === "" ? i : null).filter(v => v !== null);
+            if (emptySpots.length > 0) {
+                // الكمبيوتر يختار خانة عشوائية من الخانات الفارغة
+                let randomSpot = emptySpots[Math.floor(Math.random() * emptySpots.length)];
+                makeMove(randomSpot, "O");
+            }
+        }
+
+        function checkWin() {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return wins.some(c => c.every(i => board[i] === currentPlayer));
+        }
+    </script>
+</body>
+</html>

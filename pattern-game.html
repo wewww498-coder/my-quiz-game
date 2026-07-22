@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الأنماط الاحترافي</title>
+    <style>
+        body { background: hwb(254 3% 89% / 0.964); font-family: 'Segoe UI', sans-serif; color: rgb(245, 239, 239); margin: 0; padding: 20px; text-align: center; }
+        .game-box { background: rgba(18, 18, 41, 0.95); padding: 30px; border-radius: 30px; max-width: 500px; margin: 20px auto; border: 1px solid #333; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        h1 { color: #b300ff; margin-bottom: 10px; }
+        #timer { font-size: 2.2rem; color: #ff00b3; font-weight: bold; margin: 10px; text-shadow: 0 0 10px #ff00b3; }
+        .status { font-size: 1.4rem; color: #00ffcc; margin-bottom: 25px; font-weight: bold; }
+        
+        /* تنسيق الشبكة 3x2 المتناسق */
+        .color-container { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 15px; 
+            margin-bottom: 30px; 
+        }
+        .color-btn { 
+            height: 90px; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            opacity: 0.4; 
+            transition: all 0.3s; 
+            border: 3px solid rgba(255,255,255,0.1); 
+        }
+        .active { opacity: 1 !important; transform: scale(1.1); box-shadow: 0 0 20px currentcolor; border-color: white; }
+        
+        .start-btn { background: linear-gradient(45deg, #9b31cc, #c75ca7); color: white; border: none; padding: 15px 40px; font-size: 1.2rem; font-weight: bold; border-radius: 30px; cursor: pointer; transition: 0.3s; }
+        .start-btn:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <div class="game-box">
+        <h1>تحدي الأنماط ⚡</h1>
+        <div id="timer">01:00</div>
+        <div class="status" id="statusPanel">جاهز للتحدي؟</div>
+        
+        <!-- الألوان الستة موزعة بانتظام -->
+        <div class="color-container" id="colorGrid">
+            <div class="color-btn" id="green" style="background:#09f835a0" onclick="handleUserClick('green')"></div>
+            <div class="color-btn" id="red" style="background:#f60404" onclick="handleUserClick('red')"></div>
+            <div class="color-btn" id="yellow" style="background:#dbd808" onclick="handleUserClick('yellow')"></div>
+            <div class="color-btn" id="blue" style="background:#1303f4" onclick="handleUserClick('blue')"></div>
+            <div class="color-btn" id="purple" style="background:#b300ff" onclick="handleUserClick('purple')"></div>
+            <div class="color-btn" id="orange" style="background:#ff8800" onclick="handleUserClick('orange')"></div>
+        </div>
+
+        <button class="start-btn" id="controlBtn" onclick="startGame()">بدء اللعبة 🎮</button>
+    </div>
+
+    <script>
+        const colors = ['green', 'red', 'yellow', 'blue', 'purple', 'orange'];
+        const buttons = {};
+        colors.forEach(c => buttons[c] = document.getElementById(c));
+        
+        let gameSequence = [], userSequence = [], level = 0, isPlayingSequence = false, isGameActive = false;
+        let timeLeft = 60, timerInterval;
+
+        function startGame() {
+            isGameActive = true;
+            gameSequence = []; level = 0; timeLeft = 60;
+            document.getElementById('controlBtn').style.display = 'none';
+            startTimer();
+            nextLevel();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = "00:" + (timeLeft < 10 ? "0" + timeLeft : timeLeft);
+                if (timeLeft <= 0) endGame("انتهى الوقت! ⏳");
+            }, 1000);
+        }
+
+        function nextLevel() {
+            if (level >= 10) { endGame("أسطوري! فزت بكل المستويات 🎉"); return; }
+            userSequence = []; level++;
+            document.getElementById('statusPanel').innerText = `المستوى: ${level} / 10`;
+            gameSequence.push(colors[Math.floor(Math.random() * colors.length)]);
+            playSequence();
+        }
+
+        function playSequence() {
+            isPlayingSequence = true;
+            let i = 0;
+            let speed = Math.max(300, 700 - (level * 40)); 
+            const interval = setInterval(() => {
+                flashButton(gameSequence[i]);
+                i++;
+                if (i >= gameSequence.length) {
+                    clearInterval(interval);
+                    setTimeout(() => { isPlayingSequence = false; }, speed);
+                }
+            }, speed + 200);
+        }
+
+        function flashButton(color) {
+            buttons[color].classList.add('active');
+            setTimeout(() => { buttons[color].classList.remove('active'); }, 300);
+        }
+
+        function handleUserClick(color) {
+            if (isPlayingSequence || !isGameActive) return;
+            flashButton(color);
+            userSequence.push(color);
+            
+            if (userSequence[userSequence.length - 1] !== gameSequence[userSequence.length - 1]) {
+                endGame("خطأ! خسرت في المستوى " + level);
+            } else if (userSequence.length === gameSequence.length) {
+                setTimeout(nextLevel, 800);
+            }
+        }
+
+        function endGame(msg) {
+            isGameActive = false;
+            clearInterval(timerInterval);
+            document.getElementById('statusPanel').innerText = msg;
+            document.getElementById('controlBtn').innerText = "إعادة التحدي 🔄";
+            document.getElementById('controlBtn').style.display = 'inline-block';
+        }
+    </script>
+</body>
+</html>

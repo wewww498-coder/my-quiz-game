@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الـ 160 علماً</title>
+    <style>
+        body {
+            /* خلفية داكنة مع تأثير النجوم */
+            background-color: #060607;
+            background-image: 
+                radial-gradient(white, rgba(150, 54, 54, 0.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(76, 28, 28, 0.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(48, 15, 15, 0.1) 2px, transparent 40px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .game-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 30px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        #timer { font-size: 3rem; color: #fdb8e9d0; font-weight: bold; margin-bottom: 5px; text-shadow: 0 0 10px #ff00b3; }
+        #scoreDisplay { font-size: 1.5rem; margin-bottom: 25px; color: #00d4ff; font-weight: bold; }
+        .flag-box { 
+            width: 220px; height: 140px; margin: 0 auto 30px; 
+            border-radius: 15px; border: 5px solid rgba(255,255,255,0.2); 
+            overflow: hidden; background: #000; box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .flag-img { width: 100%; height: 100%; object-fit: cover; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn { 
+            background: rgba(38, 31, 31, 0.1); color: white; border: 1px solid rgba(255,255,255,0.2); 
+            padding: 15px; font-size: 1.1rem; border-radius: 15px; cursor: pointer; transition: 0.3s;
+        }
+        .option-btn:hover { background: #5b4464; border-color: #584461; transform: translateY(-3px); }
+        .correct { background: #00ffcc !important; color: black !important; border-color: #00ffcc; }
+        .wrong { background: #ff5757 !important; border-color: #ff5757; }
+    </style>
+</head>
+<body>
+
+    <div class="game-box">
+        <div id="timer">03:00</div>
+        <div id="scoreDisplay">النقاط: 0 / 160</div>
+        <div class="flag-box"><img src="" alt="علم" class="flag-img" id="flagImg"></div>
+        <div class="options-container" id="options"></div>
+    </div>
+
+    <script>
+        const allCountries = [
+            { name: "السعودية", code: "sa" }, { name: "مصر", code: "eg" }, { name: "الإمارات", code: "ae" }, { name: "الكويت", code: "kw" }, { name: "قطر", code: "qa" }, { name: "عُمان", code: "om" }, { name: "البحرين", code: "bh" }, { name: "الأردن", code: "jo" }, { name: "لبنان", code: "lb" }, { name: "المغرب", code: "ma" }, { name: "تونس", code: "tn" }, { name: "الجزائر", code: "dz" }, { name: "ليبيا", code: "ly" }, { name: "العراق", code: "iq" }, { name: "سوريا", code: "sy" }, { name: "اليمن", code: "ye" }, { name: "فلسطين", code: "ps" }, { name: "السودان", code: "sd" }, { name: "موريتانيا", code: "mr" }, { name: "الصومال", code: "so" },
+            { name: "فرنسا", code: "fr" }, { name: "اليابان", code: "jp" }, { name: "البرازيل", code: "br" }, { name: "ألمانيا", code: "de" }, { name: "إيطاليا", code: "it" }, { name: "الصين", code: "cn" }, { name: "تركيا", code: "tr" }, { name: "روسيا", code: "ru" }, { name: "كندا", code: "ca" }, { name: "أستراليا", code: "au" }, { name: "إسبانيا", code: "es" }, { name: "الأرجنتين", code: "ar" }, { name: "الهند", code: "in" }, { name: "أمريكا", code: "us" }, { name: "المملكة المتحدة", code: "gb" }, { name: "كوريا الجنوبية", code: "kr" }, { name: "المكسيك", code: "mx" }, { name: "سويسرا", code: "ch" }, { name: "السويد", code: "se" }, { name: "النرويج", code: "no" },
+            { name: "البرتغال", code: "pt" }, { name: "هولندا", code: "nl" }, { name: "بلجيكا", code: "be" }, { name: "اليونان", code: "gr" }, { name: "ماليزيا", code: "my" }, { name: "سنغافورة", code: "sg" }, { name: "تايلاند", code: "th" }, { name: "إندونيسيا", code: "id" }, { name: "جنوب أفريقيا", code: "za" }, { name: "نيجيريا", code: "ng" }, { name: "تشيلي", code: "cl" }, { name: "بولندا", code: "pl" }, { name: "النمسا", code: "at" }, { name: "الدنمارك", code: "dk" }, { name: "فنلندا", code: "fi" }, { name: "المجر", code: "hu" }, { name: "أيرلندا", code: "ie" }, { name: "نيوزيلندا", code: "nz" }, { name: "الفلبين", code: "ph" }, { name: "فيتنام", code: "vn" },
+            { name: "باكستان", code: "pk" }, { name: "إيران", code: "ir" }, { name: "أفغانستان", code: "af" }, { name: "ألبانيا", code: "al" }, { name: "أنجولا", code: "ao" }, { name: "أرمينيا", code: "am" }, { name: "أذربيجان", code: "az" }, { name: "باهاماس", code: "bs" }, { name: "بنجلاديش", code: "bd" }, { name: "بيلاروسيا", code: "by" }, { name: "بوليفيا", code: "bo" }, { name: "البوسنة", code: "ba" }, { name: "بوتسوانا", code: "bw" }, { name: "بلغاريا", code: "bg" }, { name: "بوركينا فاسو", code: "bf" }, { name: "كمبوديا", code: "kh" }, { name: "الكاميرون", code: "cm" }, { name: "كولومبيا", code: "co" }, { name: "الكونغو", code: "cg" }, { name: "كرواتيا", code: "hr" },
+            { name: "كوبا", code: "cu" }, { name: "قبرص", code: "cy" }, { name: "تشيكيا", code: "cz" }, { name: "إكوادور", code: "ec" }, { name: "إلسلفادور", code: "sv" }, { name: "إريتريا", code: "er" }, { name: "إستونيا", code: "ee" }, { name: "إثيوبيا", code: "et" }, { name: "جورجيا", code: "ge" }, { name: "غانا", code: "gh" }, { name: "غواتيمالا", code: "gt" }, { name: "غينيا", code: "gn" }, { name: "هايتي", code: "ht" }, { name: "هندوراس", code: "hn" }, { name: "أيسلندا", code: "is" }, { name: "جامايكا", code: "jm" }, { name: "كازاخستان", code: "kz" }, { name: "كينيا", code: "ke" }, { name: "لاتفيا", code: "lv" }, { name: "ليتوانيا", code: "lt" },
+            { name: "لوكسمبورغ", code: "lu" }, { name: "مدغشقر", code: "mg" }, { name: "مالاوي", code: "mw" }, { name: "مالي", code: "ml" }, { name: "مالطا", code: "mt" }, { name: "موريشيوس", code: "mu" }, { name: "مولدوفا", code: "md" }, { name: "منغوليا", code: "mn" }, { name: "الجبل الأسود", code: "me" }, { name: "موزمبيق", code: "mz" }, { name: "ناميبيا", code: "na" }, { name: "نيبال", code: "np" }, { name: "نيكاراجوا", code: "ni" }, { name: "النيجر", code: "ne" }, { name: "مقدونيا", code: "mk" }, { name: "بنما", code: "pa" }, { name: "باراجواي", code: "py" }, { name: "بيرو", code: "pe" }, { name: "رومانيا", code: "ro" }, { name: "رواندا", code: "rw" },
+            { name: "صربيا", code: "rs" }, { name: "سلوفاكيا", code: "sk" }, { name: "سلوفينيا", code: "si" }, { name: "سريلانكا", code: "lk" }, { name: "سورينام", code: "sr" }, { name: "طاجيكستان", code: "tj" }, { name: "تنزانيا", code: "tz" }, { name: "توجو", code: "tg" }, { name: "ترينيداد", code: "tt" }, { name: "أوغندا", code: "ug" }, { name: "أوكرانيا", code: "ua" }, { name: "أوروغواي", code: "uy" }, { name: "أوزبكستان", code: "uz" }, { name: "فنزويلا", code: "ve" }, { name: "زامبيا", code: "zm" }, { name: "زيمبابوي", code: "zw" }, { name: "جزر المالديف", code: "mv" }, { name: "فيجي", code: "fj" }, { name: "موناكو", code: "mc" }, { name: "سان مارينو", code: "sm" }
+        ];
+
+        let score = 0, pool = [], current = {}, canClick = true, timeLeft = 180;
+
+        function startTimer() {
+            let timerEl = document.getElementById('timer');
+            let interval = setInterval(() => {
+                timeLeft--;
+                let min = Math.floor(timeLeft / 60);
+                let sec = timeLeft % 60;
+                timerEl.innerText = (min < 10 ? "0"+min : min) + ":" + (sec < 10 ? "0"+sec : sec);
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    alert("انتهى الوقت! نتيجتك هي: " + score);
+                    location.reload();
+                }
+            }, 1000);
+        }
+
+        function initGame() {
+            pool = [...allCountries];
+            startTimer();
+            next();
+        }
+
+        function next() {
+            if (score >= 160) { alert("🎉 أسطوري! فزت بكل التحدي!"); location.reload(); return; }
+            if (pool.length === 0) { pool = [...allCountries]; }
+
+            let randomIndex = Math.floor(Math.random() * pool.length);
+            current = pool.splice(randomIndex, 1)[0];
+            document.getElementById('flagImg').src = `https://flagcdn.com/w320/${current.code}.png`;
+            
+            let opts = [current.name];
+            while(opts.length < 4) {
+                let r = allCountries[Math.floor(Math.random()*allCountries.length)].name;
+                if(!opts.includes(r)) opts.push(r);
+            }
+            opts.sort(() => Math.random() - 0.5);
+            
+            let cont = document.getElementById('options');
+            cont.innerHTML = '';
+            opts.forEach(o => {
+                let b = document.createElement('button');
+                b.className = 'option-btn';
+                b.innerText = o;
+                b.onclick = () => {
+                    if(!canClick) return;
+                    canClick = false;
+                    if(o === current.name) {
+                        score++;
+                        b.classList.add('correct');
+                        document.getElementById('scoreDisplay').innerText = `النقاط: ${score} / 160`;
+                    } else {
+                        b.classList.add('wrong');
+                    }
+                    setTimeout(() => { canClick = true; next(); }, 600);
+                };
+                cont.appendChild(b);
+            });
+        } function checkWinner() {
+    // ... كود التحقق من الفوز ...
+    if (winCondition) {
+        alert("مبروك فزت!");
+        
+        // **هنا تضع كود إضافة النقاط:**
+        let currentXP = parseInt(localStorage.getItem('userXP')) || 0;
+        currentXP += 50; 
+        localStorage.setItem('userXP', currentXP);
+        // ------------------------------------
+    }
+}
+        initGame();
+    </script>
+</body>
+</html>

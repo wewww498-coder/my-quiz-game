@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <a href="index.html" class="back-btn">← القائمة الرئيسية</a>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الأمثال - طابع هادئ</title>
+    <style>
+        body { background: linear-gradient(135deg, #14142b, #080a10, #0f3460); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #e0e0e0; margin: 0; padding: 20px; min-height: 100vh; }
+        .game-box { background-color: rgba(39, 20, 78, 0.117); backdrop-filter: blur(15px); padding: 30px; border-radius: 25px; max-width: 600px; margin: 40px auto; text-align: center; box-shadow: 0px 10px 40px rgba(92, 83, 83, 0.5); border: 1px solid rgba(129, 82, 82, 0.05); }
+        .score-board { display: flex; justify-content: space-around; margin-bottom: 20px; font-size: 1.3rem; font-weight: bold; padding: 15px; background: rgba(9, 9, 9, 0.2); border-radius: 15px; }
+        #timer { font-size: 2.5rem; color: #0add96; font-weight: bold; margin: 10px; }
+        h1 { font-size: 2rem; color: #ffffff; margin-bottom: 15px; }
+        .hint-text { font-size: 1.2rem; color: #2f4b42; font-weight: bold; margin-bottom: 15px; min-height: 50px; }
+        .word-display { font-size: 1.8rem; font-weight: bold; margin: 20px 0; color: #ffffff; background: rgba(124, 37, 37, 0.05); padding: 20px; border-radius: 15px; border: 1px solid #4a2ab3; }
+        .feedback { font-size: 1.5rem; font-weight: bold; height: 40px; margin: 10px 0; }
+        .explanation { font-size: 1.1rem; color: #ffcc00; margin-bottom: 20px; font-style: italic; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn { background: rgba(255, 255, 255, 0.05); color: white; border: 1px solid rgba(255, 255, 255, 0.1); padding: 15px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+        .option-btn:hover { background: #1b1a1b; color: #e8e8f182; transform: scale(1.02); }
+        .restart-btn { background: #272229; color: hsla(0, 0%, 1%, 0.78); border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 25px; cursor: pointer; }
+        /* تنسيق الجوائز */
+        #badgeBox { font-size: 1.2rem; color: #ffd700; margin-bottom: 15px; font-weight: bold; height: 30px; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">← القائمة الرئيسية</a>
+
+    <div class="game-box" id="gameContainer">
+        <h1>تحدي الأمثال العربية ✍️</h1>
+        
+        <!-- مكان ظهور الأوسمة -->
+        <div id="badgeBox"></div>
+
+        <div class="score-board">
+            <span style="color: #4ecca3;">✅ صح: <span id="correctScore">0</span></span>
+            <span style="color: #ff6b6b;">❌ خطأ: <span id="wrongScore">0</span></span>
+        </div>
+
+        <div id="timer">01:00</div>
+        <div id="gameContent"></div>
+    </div>
+
+    <script>
+        const gameData = [
+            { word: "الوقت كالسيف إن لم تقطعه قطعك", missing: "السيف", hint: "تلميح: حكمة عن أهمية الوقت ⏳", exp: "الوقت سلاح ذو حدين." },
+            { word: "العلم في الصغر كالنقش على الحجر", missing: "الحجر", hint: "تلميح: التعلم في الصغر يثبت 📝", exp: "المعلومة في الصغر لا تُنسى." },
+            { word: "الصديق وقت الضيق", missing: "الضيق", hint: "تلميح: الصديق الوفي يظهر في الشدة 👬", exp: "المواقف تكشف معادن الناس." },
+            { word: "من جد وجد ومن زرع حصد", missing: "حصد", hint: "تلميح: النتيجة ثمرة التعب 🌾", exp: "الاجتهاد يؤدي إلى النجاح." },
+            { word: "خير الكلام ما قل ودل", missing: "قل", hint: "تلميح: الإيجاز دليل الذكاء 🗣️", exp: "الخير في إيصال المعنى بكلمات قليلة." },
+            { word: "الاعتراف بالحق فضيلة", missing: "فضيلة", hint: "تلميح: شجاعة قول الحقيقة", exp: "الصدق فضيلة نبيلة." },
+            { word: "الجار قبل الدار", missing: "الجار", hint: "تلميح: اختر جيرانك قبل منزلك", exp: "أهمية اختيار الجوار الطيب." },
+            { word: "رب ضارة نافعة", missing: "نافعة", hint: "تلميح: الخير في الشر أحياناً", exp: "الأمل موجود في كل محنة." },
+            { word: "السكوت علامة الرضا", missing: "الرضا", hint: "تلميح: إذا لم تتكلم فكأنك وافقت", exp: "الصمت قد يعني الموافقة." },
+            { word: "الوحدة خير من جليس السوء", missing: "السوء", hint: "تلميح: اختر رفيقك بعناية", exp: "الرفقة السيئة مؤذية." }
+        ];
+
+        let timeLeft = 60, correctCount = 0, wrongCount = 0, questionCount = 0;
+
+        function updateScoreBoard() {
+            document.getElementById('correctScore').innerText = correctCount;
+            document.getElementById('wrongScore').innerText = wrongCount;
+            
+            // نظام الأوسمة
+            let badgeBox = document.getElementById('badgeBox');
+            if(correctCount === 3) badgeBox.innerText = "⭐ وسام المبتدئ";
+            if(correctCount === 7) badgeBox.innerText = "🌟 وسام خبير الأمثال";
+            if(correctCount === 10) badgeBox.innerText = "👑 لقب: أستاذ الحكمة العربية";
+        }
+
+        function nextQuestion() {
+            if (questionCount >= gameData.length) {
+                document.getElementById('gameContent').innerHTML = `
+                    <h2>انتهى التحدي!</h2>
+                    <p style="font-size: 1.5rem;">✅ الصحيح: ${correctCount}</p>
+                    <button class="restart-btn" onclick="location.reload()">إعادة اللعب 🔄</button>
+                `;
+                return;
+            }
+
+            let q = gameData[questionCount++];
+            document.getElementById('gameContent').innerHTML = `
+                <div class="hint-text">${q.hint}</div>
+                <div class="word-display">${q.word.replace(q.missing, "......")}</div>
+                <div class="feedback" id="fb"></div>
+                <div class="explanation" id="expBox"></div>
+                <div class="options-container" id="options"></div>
+            `;
+            
+            let options = [q.missing, "النجاح", "القدر", "الحياة"].sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    let fb = document.getElementById('fb');
+                    if (opt === q.missing) {
+                        correctCount++; timeLeft += 2;
+                        fb.innerText = "✅ صحيح!"; fb.style.color = "#4ecca3";
+                    } else {
+                        wrongCount++; timeLeft -= 1;
+                        fb.innerText = "❌ خطأ!"; fb.style.color = "#ff6b6b";
+                    }
+                    updateScoreBoard();
+                    document.getElementById('expBox').innerText = q.exp;
+                    document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+                    setTimeout(nextQuestion, 1200);
+                };
+                document.getElementById('options').appendChild(btn);
+            });
+        }
+
+        let timerInterval = setInterval(() => {
+            if (timeLeft > 0) { 
+                timeLeft--; 
+                document.getElementById('timer').innerText = "00:" + (timeLeft < 10 ? "0"+timeLeft : timeLeft); 
+            } else {
+                clearInterval(timerInterval);
+                document.getElementById('gameContent').innerHTML = `<h2>انتهى الوقت!</h2><button class="restart-btn" onclick="location.reload()">حاول مجدداً</button>`;
+            }
+        }, 1000);
+ 
+        nextQuestion();
+    </script>
+</body>
+</html>
