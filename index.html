@@ -9,7 +9,7 @@
             --primary: #8a2be2;
             --hover-overlay: rgba(138, 43, 226, 0.2);
             --text-main: #d5cccc;
-            --bg-dark: #05010a; /* لون أغمق للفضاء */
+            --bg-dark: #05010a;
             --cyan: #00f2fe;
         }
 
@@ -21,23 +21,39 @@
         .rocket { position: absolute; width: 30px; height: 15px; background: linear-gradient(90deg, #ff4500, #ffcc00); border-radius: 50% 20% 20% 50%; animation: fly linear infinite; }
         @keyframes fly { 0% { transform: translate(-100px, 120vh) rotate(45deg); } 100% { transform: translate(110vw, -100px) rotate(45deg); } }
 
+        /* تنسيق اسم المستخدم العائم */
+        #floating-name {
+            position: fixed;
+            top: 15%;
+            left: -180px;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255,255,255,.18);
+            letter-spacing: 3px;
+            pointer-events: none;
+            user-select: none;
+            text-shadow: 0 0 6px rgba(255,255,255,.25);
+            animation: floatingName 40s linear infinite;
+        }
+        @keyframes floatingName {
+            0% { transform: translateX(0) translateY(0) rotate(-8deg); opacity:.1; }
+            20% { opacity:.35; }
+            50% { transform: translateX(120vw) translateY(-80px) rotate(8deg); opacity:.15; }
+            100% { transform: translateX(240vw) translateY(-160px) rotate(-8deg); opacity:.05; }
+        }
+
         body {
-            /* تدرج لوني أعمق يوحي بالفضاء */
             background: linear-gradient(135deg, #05010a 0%, #1a0b2e 50%, #05010a 100%);
             background-size: 400% 400%;
             animation: moveBg 20s ease infinite;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: var(--text-main);
             text-align: center;
-            margin: 0;
-            padding: 20px;
+            margin: 0; padding: 20px;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            display: flex; justify-content: center; align-items: center;
             overflow: hidden;
-            -webkit-user-select: none;
-            user-select: none;
+            -webkit-user-select: none; user-select: none;
             scrollbar-width: none;
         }
         body::-webkit-scrollbar { display: none; }
@@ -56,12 +72,10 @@
         @keyframes pulse { 0% { transform: scale(0.95); } 50% { transform: scale(1.05); } 100% { transform: scale(0.95); } }
 
         .main-box {
-            background: rgba(10, 10, 15, 0.8); /* خلفية أكثر قتامة وشفافية */
+            background: rgba(10, 10, 15, 0.8);
             backdrop-filter: blur(30px);
-            padding: 20px;
-            border-radius: 40px;
-            max-width: 450px;
-            width: 100%;
+            padding: 20px; border-radius: 40px;
+            max-width: 450px; width: 100%;
             border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
             z-index: 1;
@@ -78,7 +92,6 @@
         .sub-slogan { font-size: 0.9rem; color: #bbb; margin-bottom: 30px; letter-spacing: 2px; text-transform: uppercase; }
         
         .menu-grid { display: grid; gap: 10px; margin-bottom: 30px; }
-        
         .menu-btn { 
             display: flex; background: rgba(255, 255, 255, 0.08); color: #fff; 
             padding: 15px; border-radius: 20px; text-decoration: none; 
@@ -87,19 +100,13 @@
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
             align-items: center; gap: 10px; position: relative; overflow: hidden;
         }
-        
         .menu-btn:hover { 
             background: var(--primary); 
             border-color: var(--cyan); 
             box-shadow: 0 0 15px var(--primary);
             transform: translateY(-2px); 
         }
-        
-        .menu-btn:active {
-            transform: scale(0.95);
-            background: var(--cyan);
-            color: #000;
-        }
+        .menu-btn:active { transform: scale(0.95); background: var(--cyan); color: #000; }
 
         .stats-container { display: flex; justify-content: space-around; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
         .stat-val { display: block; font-size: 1.2rem; font-weight: 700; color: #fff; }
@@ -114,6 +121,7 @@
     </div>
 
     <div id="effects-container"></div>
+    <div id="floating-name">@w.y.k2002</div>
     <div class="settings-btn" onclick="playSound(); openSettings()">⚙️</div>
 
     <div class="main-box">
@@ -142,7 +150,6 @@
     </div>
 
     <script>
-        // تحسين الصوت ليصبح "نغمة نقر" أكثر دقة
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSound() {
             const osc = audioCtx.createOscillator();
@@ -150,7 +157,7 @@
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(800, audioCtx.currentTime); // تردد أعلى قليلاً للوضوح
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
             gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
             osc.start();
@@ -168,7 +175,8 @@
         }
 
         const container = document.getElementById('effects-container');
-        // زيادة عدد النجوم من 60 إلى 150 لتعزيز شكل الفضاء
+        
+        // النجوم
         for (let i = 0; i < 150; i++) {
             const star = document.createElement('div');
             star.className = 'star';
@@ -181,13 +189,29 @@
             container.appendChild(star);
         }
         
-        for (let i = 0; i < 3; i++) { // إضافة كوكب إضافي
+        // الكواكب
+        for (let i = 0; i < 3; i++) {
             const planet = document.createElement('div');
             planet.className = 'planet';
             planet.style.width = planet.style.height = (Math.random() * 60 + 40) + 'px';
             planet.style.left = Math.random() * 80 + 'vw';
             planet.style.top = Math.random() * 80 + 'vh';
             container.appendChild(planet);
+        }
+
+        // الأسماء المتكررة كنجوم
+        for(let i = 0; i < 12; i++){
+            const name = document.createElement("div");
+            name.innerText = "@w.y.k2002";
+            name.style.position = "fixed";
+            name.style.left = Math.random() * 100 + "vw";
+            name.style.top = Math.random() * 100 + "vh";
+            name.style.fontSize = (Math.random() * 4 + 8) + "px";
+            name.style.color = "rgba(255,255,255,0.12)";
+            name.style.pointerEvents = "none";
+            name.style.userSelect = "none";
+            name.style.animation = `twinkle ${Math.random()*4+3}s infinite ease-in-out`;
+            container.appendChild(name);
         }
 
         function createRocket() {
