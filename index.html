@@ -21,7 +21,10 @@
         .rocket { position: absolute; width: 30px; height: 15px; background: linear-gradient(90deg, #ff4500, #ffcc00); border-radius: 50% 20% 20% 50%; animation: fly linear infinite; }
         @keyframes fly { 0% { transform: translate(-100px, 120vh) rotate(45deg); } 100% { transform: translate(110vw, -100px) rotate(45deg); } }
 
-        /* تنسيق اسم المستخدم العائم */
+        /* إضافة: المؤقت والحقوق */
+        #game-timer { position: absolute; top: 20px; right: 20px; color: var(--cyan); font-family: monospace; font-size: 1.2rem; z-index: 10; }
+        #copyright-tag { position: absolute; top: 55px; left: 20px; color: rgba(255,255,255,0.3); font-size: 10px; transition: opacity 1s; z-index: 10; }
+
         #floating-name {
             position: fixed;
             top: 15%;
@@ -120,6 +123,10 @@
         <div class="loader-text">جاري التحميل...</div>
     </div>
 
+    <!-- العناصر الجديدة -->
+    <div id="game-timer">00:00</div>
+    <div id="copyright-tag">@w.y.k2002</div>
+
     <div id="effects-container"></div>
     <div id="floating-name">@w.y.k2002</div>
     <div class="settings-btn" onclick="playSound(); openSettings()">⚙️</div>
@@ -134,13 +141,14 @@
         <p class="sub-slogan">EXPLORE. ADVENTURE. LIVE.</p>
         
         <div class="menu-grid">
-            <a href="general-questions.html" class="menu-btn" onclick="playSound()">❓ تحدّي المعرفة</a>
-            <a href="missing-words.html" class="menu-btn" onclick="playSound()">📜 حِكَم وأمثال</a>
-            <a href="xo.html" class="menu-btn" onclick="playSound()">⚔️ ساحة المواجهة</a>
-            <a href="memory-game.html" class="menu-btn" onclick="playSound()">🧠 اختبار الذاكرة</a>
-            <a href="flags.html" class="menu-btn" onclick="playSound()">🚩 أعلام وشعارات</a>
-            <a href="pattern-game.html" class="menu-btn" onclick="playSound()">⚡ اختبار السرعة</a>
-        </div>
+    <!-- تم ربط كل زر بالملف الخاص به -->
+    <a href="general-questions.html" class="menu-btn" onclick="playSound()">❓ تحدّي المعرفة</a>
+    <a href="missing-words.html" class="menu-btn" onclick="playSound()">📜 حِكَم وأمثال</a>
+    <a href="xo.html" class="menu-btn" onclick="playSound()">⚔️ ساحة المواجهة</a>
+    <a href="memory-game.html" class="menu-btn" onclick="playSound()">🧠 اختبار الذاكرة</a>
+    <a href="flags.html" class="menu-btn" onclick="playSound()">🚩 أعلام وشعارات</a>
+    <a href="pattern-game.html" class="menu-btn" onclick="playSound()">⚡ اختبار السرعة</a>
+</div>
 
         <div class="stats-container">
             <div><span class="stat-val">3/8</span><span class="stat-label">الألقاب المفتوحة</span></div>
@@ -150,6 +158,21 @@
     </div>
 
     <script>
+        // إخفاء الحقوق بعد دقيقة
+        setTimeout(() => {
+            document.getElementById('copyright-tag').style.opacity = '0';
+        }, 60000);
+
+        // المؤقت
+        let seconds = 0;
+        setInterval(() => {
+            seconds++;
+            let mins = Math.floor(seconds / 60);
+            let secs = seconds % 60;
+            document.getElementById('game-timer').innerText = 
+                (mins < 10 ? "0" + mins : mins) + ":" + (secs < 10 ? "0" + secs : secs);
+        }, 1000);
+
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSound() {
             const osc = audioCtx.createOscillator();
@@ -176,7 +199,6 @@
 
         const container = document.getElementById('effects-container');
         
-        // النجوم
         for (let i = 0; i < 150; i++) {
             const star = document.createElement('div');
             star.className = 'star';
@@ -189,7 +211,6 @@
             container.appendChild(star);
         }
         
-        // الكواكب
         for (let i = 0; i < 3; i++) {
             const planet = document.createElement('div');
             planet.className = 'planet';
@@ -199,7 +220,6 @@
             container.appendChild(planet);
         }
 
-        // الأسماء المتكررة كنجوم
         for(let i = 0; i < 12; i++){
             const name = document.createElement("div");
             name.innerText = "@w.y.k2002";
